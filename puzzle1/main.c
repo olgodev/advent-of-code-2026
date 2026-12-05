@@ -1,6 +1,10 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <limits.h>
+#include <string.h>
 #include "TextFile.h"
+
+int multiply_three(int *array);
 
 int main() {
   TextFile *tf = textfile_load("inputs.txt");
@@ -36,6 +40,9 @@ int main() {
       printf("%d: %d\n", i, frequency[i]);
   }
 
+  int *lowFreq = calloc(maxNumber + 1, sizeof *frequency);
+  memcpy(lowFreq, frequency, sizeof *lowFreq * (maxNumber + 1));
+
   int *topThree = calloc(3, sizeof *topThree);
 
   for (int i = 0; i < 3; i++) {
@@ -53,17 +60,49 @@ int main() {
     frequency[contenderIndex] = 0;
   }
 
-  int product = 1;
+  int *lowThree = calloc(3, sizeof *lowThree);
+
   for (int i = 0; i < 3; i++) {
-    printf("top %d: %d\n", i, topThree[i]);
-    product *= topThree[i];
+    int contender = INT_MAX;
+    int contenderIndex = -1;
+
+    for (int j = 0; j < maxNumber + 1; j++) {
+      if (lowFreq[j] < contender && lowFreq[j] != 0) {
+        contender = lowFreq[j];
+        contenderIndex = j;
+      }
+    }
+    
+    lowThree[i] = contenderIndex;
+    lowFreq[contenderIndex] = INT_MAX;
   }
 
-  printf("SOLUTION: %d", product);
+  // int hiProduct = 1;
+  // for (int i = 0; i < 3; i++) {
+  //   printf("top %d: %d\n", i, topThree[i]);
+  //   hiProduct *= topThree[i];
+  // }
 
+  int hiProduct = multiply_three(topThree);
+  int loProduct = multiply_three(lowThree);
+
+  printf("HI SOLUTION: %d\n", hiProduct);
+  printf("LO SOLUTION: %d\n", loProduct);
+
+  free(lowThree);
+  free(lowFreq);
   free(topThree);
-  textfile_free(tf);
   free(frequency);
+  textfile_free(tf);
   return 0;
 }
 
+int multiply_three(int *array) {
+  int product = 1;
+  for (int i = 0; i < 3; i++) {
+    printf("#%d: %d\n", i, array[i]);
+    product *= array[i];
+  }
+
+  return product;
+}
