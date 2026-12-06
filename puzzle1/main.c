@@ -2,7 +2,7 @@
 #include <stdlib.h>
 #include <limits.h>
 #include <string.h>
-#include "TextFile.h"
+#include "../common/TextFile.h"
 
 int multiply_three(int *array);
 
